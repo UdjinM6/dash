@@ -66,8 +66,8 @@ protected:
     bool filterAcceptsRow(int source_row, const QModelIndex & source_parent) const override;
 
 private:
-    std::optional<QDateTime> dateFrom;
-    std::optional<QDateTime> dateTo;
+    std::optional<qint64> dateFrom;
+    std::optional<qint64> dateTo;
     QString m_search_string;
     quint32 typeFilter;
     WatchOnlyFilter watchOnlyFilter{WatchOnlyFilter_All};

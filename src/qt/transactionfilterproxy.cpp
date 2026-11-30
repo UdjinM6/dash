@@ -36,9 +36,11 @@ bool TransactionFilterProxy::filterAcceptsRow(int sourceRow, const QModelIndex &
     if (!involvesWatchAddress && watchOnlyFilter == WatchOnlyFilter_Yes)
         return false;
 
-    QDateTime datetime = index.data(TransactionTableModel::DateRole).toDateTime();
-    if (dateFrom && datetime < *dateFrom) return false;
-    if (dateTo && datetime > *dateTo) return false;
+    if (dateFrom || dateTo) {
+        const qint64 time = index.data(TransactionTableModel::DateRoleInt).toLongLong();
+        if (dateFrom && time < *dateFrom) return false;
+        if (dateTo && time > *dateTo) return false;
+    }
 
     QString address = index.data(TransactionTableModel::AddressRole).toString();
     QString label = index.data(TransactionTableModel::LabelRole).toString();
@@ -58,8 +60,8 @@ bool TransactionFilterProxy::filterAcceptsRow(int sourceRow, const QModelIndex &
 
 void TransactionFilterProxy::setDateRange(const std::optional<QDateTime>& from, const std::optional<QDateTime>& to)
 {
-    dateFrom = from;
-    dateTo = to;
+    dateFrom = from ? std::optional<qint64>{from->toSecsSinceEpoch()} : std::nullopt;
+    dateTo = to ? std::optional<qint64>{to->toSecsSinceEpoch()} : std::nullopt;
     invalidateFilter();
 }
 
