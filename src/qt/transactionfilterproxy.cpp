@@ -58,6 +58,19 @@ bool TransactionFilterProxy::filterAcceptsRow(int sourceRow, const QModelIndex &
     return true;
 }
 
+bool TransactionFilterProxy::lessThan(const QModelIndex& source_left, const QModelIndex& source_right) const
+{
+    // The Date sort key is a string that starts with the zero-padded time; comparing the
+    // times first gives the same order without building two strings per comparison.
+    if (sortRole() == Qt::EditRole &&
+        source_left.column() == TransactionTableModel::Date && source_right.column() == TransactionTableModel::Date) {
+        const qint64 left = source_left.data(TransactionTableModel::DateRoleInt).toLongLong();
+        const qint64 right = source_right.data(TransactionTableModel::DateRoleInt).toLongLong();
+        if (left != right) return left < right;
+    }
+    return QSortFilterProxyModel::lessThan(source_left, source_right);
+}
+
 void TransactionFilterProxy::setDateRange(const std::optional<QDateTime>& from, const std::optional<QDateTime>& to)
 {
     dateFrom = from ? std::optional<qint64>{from->toSecsSinceEpoch()} : std::nullopt;
