@@ -87,6 +87,7 @@ void WalletModel::startPollBalance()
 void WalletModel::setClientModel(ClientModel* client_model)
 {
     m_client_model = client_model;
+    m_cached_tip_changes.reset();
     if (!m_client_model) timer->stop();
 }
 
@@ -696,7 +697,13 @@ bool WalletModel::isMultiwallet() const
 
 uint256 WalletModel::getLastBlockProcessed() const
 {
-    return m_client_model ? m_client_model->getBestBlockHash() : uint256{};
+    if (!m_client_model) return uint256{};
+    const uint64_t tip_changes{m_client_model->getTipChanges()};
+    if (tip_changes != m_cached_tip_changes) {
+        m_cached_last_block_processed = m_client_model->getBestBlockHash();
+        m_cached_tip_changes = tip_changes;
+    }
+    return m_cached_last_block_processed;
 }
 
 CAmount WalletModel::getAvailableBalance(const CCoinControl* control)

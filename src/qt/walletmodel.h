@@ -11,8 +11,11 @@
 
 #include <interfaces/wallet.h>
 #include <support/allocators/secure.h>
+#include <uint256.h>
 
+#include <cstdint>
 #include <functional>
+#include <optional>
 #include <vector>
 
 #include <QObject>
@@ -180,6 +183,9 @@ private:
     std::unique_ptr<interfaces::Handler> m_handler_can_get_addrs_changed;
     std::unique_ptr<interfaces::Handler> m_handler_locked_coins_changed;
     ClientModel* m_client_model;
+    // Called for every TransactionTableModel::index(), so only ask the client model when the tip moved.
+    mutable std::optional<uint64_t> m_cached_tip_changes;
+    mutable uint256 m_cached_last_block_processed;
     interfaces::Node& m_node;
 
     bool fHaveWatchOnly;

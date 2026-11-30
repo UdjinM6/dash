@@ -15,6 +15,7 @@
 #include <QDateTime>
 
 #include <atomic>
+#include <cstdint>
 #include <memory>
 
 class BanTableModel;
@@ -85,6 +86,8 @@ public:
     std::map<CNetAddr, LocalServiceInfo> getNetLocalAddresses() const;
     int getNumBlocks() const;
     uint256 getBestBlockHash() EXCLUSIVE_LOCKS_REQUIRED(!m_cached_tip_mutex);
+    //! Changes whenever the block tip does, so callers can skip getBestBlockHash() otherwise
+    uint64_t getTipChanges() const { return m_tip_changes.load(); }
     int getHeaderTipHeight() const;
     int64_t getHeaderTipTime() const;
 
@@ -111,6 +114,7 @@ public:
 
     Mutex m_cached_tip_mutex;
     uint256 m_cached_tip_blocks GUARDED_BY(m_cached_tip_mutex){};
+    std::atomic<uint64_t> m_tip_changes{0};
 
 private:
     interfaces::Node& m_node;
